@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>牧歌观光农场 — 商业计划书</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600&family=Noto+Sans+SC:wght@200;300;400;500&family=Fraunces:ital,wght@1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+:root{
+  --green:#8AA68B;--cream:#F9F6F0;--earth:#C4A07A;
+  --text:#3A3A3A;--muted:#9A9A9A;--line:rgba(138,166,139,0.2);
+}
+body{font-family:'Noto Sans SC',sans-serif;font-weight:300;font-size:16px;line-height:1.9;color:var(--text);background:var(--cream)}
+
+h1{font-family:'Noto Serif SC',serif;font-weight:400;font-size:clamp(36px,7vw,80px);line-height:1.3}
+h2{font-family:'Noto Serif SC',serif;font-weight:400;font-size:clamp(24px,4vw,46px);line-height:1.5}
+h3{font-family:'Noto Serif SC',serif;font-weight:400;font-size:clamp(16px,2vw,24px);line-height:1.6}
+.accent{color:var(--green)}.muted{color:var(--muted)}
+
+.section{padding:120px 40px;max-width:1100px;margin:0 auto}
+@media(max-width:768px){.section{padding:80px 24px}}
+.section-sm{padding:80px 40px;max-width:1100px;margin:0 auto}
+@media(max-width:768px){.section-sm{padding:60px 24px}}
+
+.spacer-20{height:20px}.spacer-40{height:40px}.spacer-60{height:60px}.spacer-80{height:80px}.spacer-100{height:100px}
+
+/* COVER */
+.cover{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:120px 40px}
+.cover .overline{font-size:14px;letter-spacing:8px;color:var(--green);margin-bottom:32px}
+.cover h1{margin-bottom:16px}.cover .cover-sub{font-size:18px;color:var(--muted);font-weight:300;line-height:2;max-width:600px}
+.cover .cover-meta{font-size:14px;color:var(--muted);letter-spacing:4px;margin-top:60px}
+.cover .cover-line{width:40px;height:1px;background:var(--green);opacity:0.4;margin:80px auto 0}
+
+/* NAV */
+.nav-fixed{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(249,246,240,0.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav-inner{max-width:1100px;margin:0 auto;padding:14px 40px;display:flex;align-items:center;justify-content:space-between}
+.nav-brand{font-size:14px;font-weight:400;color:var(--green);letter-spacing:4px}
+.nav-links{display:flex;gap:24px;list-style:none;flex-wrap:wrap;justify-content:flex-end}
+.nav-links a{font-size:12px;font-weight:300;color:var(--muted);text-decoration:none;letter-spacing:1px;white-space:nowrap}
+.nav-links a:hover{color:var(--text)}
+@media(max-width:768px){.nav-links{display:none}}
+
+/* DIVIDER */
+.divider{width:40px;height:1px;background:var(--green);opacity:0.4;margin:0 auto}
+
+/* SECTION TITLE */
+.sec-num{font-family:'Fraunces',serif;font-style:italic;font-weight:300;font-size:18px;color:var(--green);opacity:0.4;letter-spacing:2px;margin-bottom:8px}
+.sec-tag{font-size:12px;letter-spacing:4px;color:var(--green);font-weight:400;margin-bottom:16px}
+
+/* TEXT */
+.lead{font-size:18px;font-weight:400;line-height:2;color:var(--text)}
+.body-text{font-size:16px;font-weight:300;line-height:2;color:var(--text)}
+.caption{font-size:14px;font-weight:300;color:var(--muted)}
+
+/* PPT-BULLET */
+.ppt-list{list-style:none;display:flex;flex-direction:column;gap:12px}
+.ppt-list li{font-size:16px;font-weight:300;line-height:2;padding-left:18px;position:relative}
+.ppt-list li::before{content:'—';position:absolute;left:0;top:0;color:var(--green);opacity:0.5}
+
+/* IMAGE BANNER */
+.img-banner{width:100%;overflow:hidden}
+.img-banner img{width:100%;display:block;filter:saturate(0.9)}
+.img-inline{width:100%;overflow:hidden;margin:40px 0}
+.img-inline img{width:100%;display:block;filter:saturate(0.9)}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:60px 40px;padding:20px 0}
+.stat-item{border-top:1px solid var(--line);padding-top:20px}
+.stat-item .stat-num{font-family:'Fraunces',serif;font-style:italic;font-weight:300;font-size:42px;color:var(--green);line-height:1.2}
+.stat-item .stat-unit{font-size:16px;color:var(--green);font-weight:300}
+.stat-item .stat-label{font-size:13px;color:var(--muted);margin-top:6px}
+
+/* MEGA */
+.mega-stat{display:flex;align-items:baseline;gap:24px;flex-wrap:wrap;padding:40px 0}
+.mega-stat .number{font-family:'Fraunces',serif;font-style:italic;font-weight:300;font-size:clamp(64px,10vw,140px);color:var(--green);opacity:0.3;line-height:1}
+.mega-stat .label{font-size:20px;font-weight:300;color:var(--muted);max-width:300px}
+
+/* TWO COL */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start}
+@media(max-width:768px){.two-col{grid-template-columns:1fr;gap:60px}}
+.two-col .col-label{font-size:12px;letter-spacing:4px;color:var(--green);margin-bottom:20px;font-weight:400}
+.two-col .col-text{font-size:16px;font-weight:300;line-height:2.1}
+
+/* FACILITIES */
+.facilities-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2px;background:var(--line);margin-top:16px}
+.facilities-grid>*{background:var(--cream)}
+.facility-card{padding:40px 32px}
+.facility-card h3{margin-bottom:8px;font-size:18px}
+.facility-card ul{list-style:none;display:flex;flex-direction:column;gap:3px}
+.facility-card ul li{font-size:14px;font-weight:300;line-height:1.8}
+.facility-card ul li::before{content:'· ';color:var(--green);opacity:0.6}
+
+/* PHASES */
+.phase-list{display:flex;flex-direction:column;gap:60px}
+.phase-item{display:grid;grid-template-columns:100px 1fr;gap:32px}
+@media(max-width:768px){.phase-item{grid-template-columns:1fr;gap:12px}}
+.phase-tag{font-family:'Fraunces',serif;font-style:italic;font-weight:300;font-size:18px;color:var(--green);opacity:0.4}
+.phase-content ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+.phase-content li{font-size:15px;font-weight:300;line-height:1.8;padding-left:14px;position:relative}
+.phase-content li::before{content:'';position:absolute;left:0;top:10px;width:4px;height:4px;background:var(--earth)}
+
+/* CASE BOX */
+.case-box{padding:56px;border:1px solid var(--line);margin-top:40px}
+@media(max-width:768px){.case-box{padding:28px 20px}}
+.case-box .case-name{font-size:12px;letter-spacing:4px;color:var(--green);margin-bottom:12px}
+.case-box .case-stats{display:flex;flex-wrap:wrap;gap:36px;margin-top:28px}
+.case-stat .cs-num{font-family:'Fraunces',serif;font-style:italic;font-weight:300;font-size:28px;color:var(--green)}
+.case-stat .cs-label{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* HIGHLIGHT BOX */
+.hl-box{padding:48px;border-left:2px solid var(--green);margin:32px 0;background:rgba(138,166,139,0.04)}
+.hl-box h3{margin-bottom:12px}
+
+/* TABLE */
+.data-table{width:100%;border-collapse:collapse;margin:24px 0;font-size:15px;font-weight:300}
+.data-table th,.data-table td{padding:14px 20px;text-align:left;border-bottom:1px solid var(--line)}
+.data-table th{font-size:12px;letter-spacing:3px;color:var(--green);font-weight:400}
+.data-table td{line-height:1.8}
+
+/* QUOTE */
+.quote-block{text-align:center;padding:40px 0}
+.quote-block .quote-mark{font-family:'Fraunces',serif;font-style:italic;font-weight:300;font-size:80px;color:var(--green);opacity:0.12;line-height:0.5}
+.quote-block p{font-family:'Noto Serif SC',serif;font-weight:400;font-size:clamp(20px,3vw,34px);line-height:1.8;max-width:700px;margin:0 auto}
+
+/* FOOTER */
+.footer{text-align:center;padding:100px 40px 60px}
+.footer-line{width:20px;height:1px;background:var(--green);margin:0 auto 40px;opacity:0.4}
+.footer p{font-size:13px;color:var(--muted);font-weight:200;letter-spacing:2px}
+
+/* TOC */
+.toc{list-style:none;display:flex;flex-direction:column;gap:8px}
+.toc li{font-size:16px;font-weight:300;line-height:2;border-bottom:1px solid var(--line);padding:8px 0}
+.toc li a{color:var(--text);text-decoration:none;display:flex;justify-content:space-between}
+.toc li a .toc-num{color:var(--green);opacity:0.5;font-family:'Fraunces',serif;font-style:italic}
+
+.ref-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(58,58,58,0.95);backdrop-filter:blur(10px);padding:6px 20px;z-index:100;display:flex;align-items:center;justify-content:center;gap:20px;font-size:10px;font-weight:300;color:var(--muted);letter-spacing:1px}
+.ref-bar span{color:var(--cream);opacity:0.7}
+.ref-bar .sep{width:1px;height:10px;background:rgba(249,246,240,0.2)}
+
+/* BUSINESS PLAN SPECIFIC */
+.bp-header{display:flex;align-items:center;gap:16px;margin-bottom:40px}
+.bp-header .bp-num{font-family:'Fraunces',serif;font-style:italic;font-weight:300;font-size:64px;color:var(--green);opacity:0.15;line-height:1}
+.bp-header h2{margin:0}
+
+/* PPT IMAGE CARD */
+.ppt-img-card{background:rgba(255,255,255,0.55);border:1px solid var(--line);border-radius:6px;padding:24px;text-align:center}
+.ppt-img-card img{display:block;max-width:100%;height:auto;margin:0 auto}
+.ppt-img-card .ppt-img-caption{font-family:'Noto Sans SC',sans-serif;font-size:11px;color:var(--muted);font-weight:300;margin-top:12px;letter-spacing:2px}
+
+/* ═══════════════════════════════════════
+   APPLE-STYLE ANIMATION SYSTEM
+   ═══════════════════════════════════════ */
+/* Reveal base */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity 0.8s cubic-bezier(0.25,0.1,0.25,1),transform 0.8s cubic-bezier(0.25,0.1,0.25,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* Reveal directions */
+.reveal-up{opacity:0;transform:translateY(40px)}
+.reveal-up.visible{opacity:1;transform:translateY(0);transition:opacity 0.8s cubic-bezier(0.25,0.1,0.25,1),transform 0.8s cubic-bezier(0.25,0.1,0.25,1)}
+.reveal-left{opacity:0;transform:translateX(-30px)}
+.reveal-left.visible{opacity:1;transform:translateX(0);transition:opacity 0.7s cubic-bezier(0.25,0.1,0.25,1),transform 0.7s cubic-bezier(0.25,0.1,0.25,1)}
+.reveal-right{opacity:0;transform:translateX(30px)}
+.reveal-right.visible{opacity:1;transform:translateX(0);transition:opacity 0.7s cubic-bezier(0.25,0.1,0.25,1),transform 0.7s cubic-bezier(0.25,0.1,0.25,1)}
+.reveal-scale{opacity:0;transform:scale(0.92)}
+.reveal-scale.visible{opacity:1;transform:scale(1);transition:opacity 0.7s cubic-bezier(0.25,0.1,0.25,1),transform 0.7s cubic-bezier(0.25,0.1,0.25,1)}
+
+/* Staggered children */
+.stagger-children>*{opacity:0;transform:translateY(24px);transition:opacity 0.6s cubic-bezier(0.25,0.1,0.25,1),transform 0.6s cubic-bezier(0.25,0.1,0.25,1)}
+.stagger-children.visible>*:nth-child(1){transition-delay:0s}
+.stagger-children.visible>*:nth-child(2){transition-delay:0.08s}
+.stagger-children.visible>*:nth-child(3){transition-delay:0.16s}
+.stagger-children.visible>*:nth-child(4){transition-delay:0.24s}
+.stagger-children.visible>*:nth-child(5){transition-delay:0.32s}
+.stagger-children.visible>*:nth-child(6){transition-delay:0.40s}
+.stagger-children.visible>*:nth-child(7){transition-delay:0.48s}
+.stagger-children.visible>*:nth-child(8){transition-delay:0.56s}
+.stagger-children.visible>*:nth-child(9){transition-delay:0.64s}
+.stagger-children.visible>*:nth-child(10){transition-delay:0.72s}
+.stagger-children.visible>*:nth-child(11){transition-delay:0.80s}
+.stagger-children.visible>*:nth-child(12){transition-delay:0.88s}
+.stagger-children.visible>*{opacity:1;transform:translateY(0)}
+
+/* Apple spring hover on cards */
+.ppt-img-card,.case-box,.hl-box,.facility-card,.stat-item{
+  transition:transform 0.4s cubic-bezier(0.175,0.885,0.32,1.275),box-shadow 0.4s ease
+}
+.ppt-img-card:hover,.case-box:hover,.facility-card:hover{
+  transform:translateY(-4px);
+  box-shadow:0 12px 40px rgba(0,0,0,0.06)
+}
+.hl-box:hover{transform:translateX(4px)}
+.stat-item:hover{transform:translateY(-3px)}
+
+/* Parallax banners */
+.img-banner img{transition:transform 0.1s linear;will-change:transform}
+
+/* Nav scroll behavior */
+.nav-fixed{transition:transform 0.4s cubic-bezier(0.25,0.1,0.25,1),background 0.4s ease}
+.nav-fixed.nav-hidden{transform:translateY(-100%)}
+
+/* Smooth section entrance — bp-header number animation */
+.bp-header .bp-num{
+  transition:opacity 0.6s cubic-bezier(0.25,0.1,0.25,1),transform 0.6s cubic-bezier(0.25,0.1,0.25,1)
+}
+
+/* Count-up number reveal */
+.mega-stat .number,.stat-num{
+  transition:opacity 0.8s ease,color 0.8s ease
+}
+
+/* SVG animation */
+circle,line,rect{transition:opacity 0.6s ease}
+
+/* Cover elements */
+.cover .overline{opacity:0;transform:translateY(20px);animation:coverFadeIn 1s 0.2s cubic-bezier(0.25,0.1,0.25,1) forwards}
+.cover h1{opacity:0;transform:translateY(24px);animation:coverFadeIn 1s 0.4s cubic-bezier(0.25,0.1,0.25,1) forwards}
+.cover .cover-sub{opacity:0;transform:translateY(24px);animation:coverFadeIn 1s 0.6s cubic-bezier(0.25,0.1,0.25,1) forwards}
+.cover .cover-meta{opacity:0;animation:coverFadeIn 1s 0.9s cubic-bezier(0.25,0.1,0.25,1) forwards}
+.cover .cover-line{opacity:0;animation:coverScaleIn 0.8s 1.1s cubic-bezier(0.25,0.1,0.25,1) forwards}
+@keyframes coverFadeIn{to{opacity:1;transform:translateY(0)}}
+@keyframes coverScaleIn{to{opacity:0.4;transform:scaleX(1)}}
+
+/* Reduced motion */
+@media(prefers-reduced-motion:reduce){
+  .reveal,.reveal-up,.reveal-left,.reveal-right,.reveal-scale,
+  .stagger-children>*,.cover .overline,.cover h1,.cover .cover-sub,.cover .cover-meta{
+    opacity:1;transform:none;animation:none;transition:none
+  }
+}
+
+/* ═══════════════════════════════════════
+   MOBILE RESPONSIVE ENHANCEMENTS
+   ═══════════════════════════════════════ */
+@media(max-width:768px){
+  .cover{padding:100px 24px;min-height:90vh}
+  .cover .overline{font-size:11px;letter-spacing:5px}
+  .cover h1{font-size:clamp(28px,10vw,48px)}
+  .cover .cover-sub{font-size:15px}
+  .section,.section-sm{padding:64px 20px}
+  
+  /* Images full-width on mobile */
+  .img-banner{height:220px!important}
+  .img-banner img{height:100%;object-fit:cover}
+  
+  /* Grid adjustments */
+  .stats-grid{grid-template-columns:repeat(2,1fr);gap:32px 20px}
+  .facilities-grid{grid-template-columns:1fr}
+  .two-col{grid-template-columns:1fr;gap:40px}
+  
+  /* SAIBOKU image grid: 4col→2col */
+  #saiboku .ppt-img-card>div{grid-template-columns:repeat(2,1fr)!important;gap:6px}
+  #saiboku .ppt-img-card img{height:100px!important}
+  
+  /* Tables scroll */
+  .data-table{font-size:13px}
+  .data-table th,.data-table td{padding:10px 12px}
+  
+  /* Nav mobile */
+  .nav-brand{font-size:11px;letter-spacing:2px}
+  .nav-inner{padding:12px 20px}
+  
+  /* Case box */
+  .case-box{padding:24px 16px}
+  .case-stats{gap:20px}
+  .case-stat .cs-num{font-size:22px}
+  
+  /* Mega stat */
+  .mega-stat .number{font-size:clamp(48px,16vw,80px)}
+  
+  /* Phase */
+  .phase-item{grid-template-columns:1fr;gap:8px}
+  
+  /* Spacers */
+  .spacer-100{height:60px}.spacer-80{height:48px}.spacer-60{height:36px}
+  
+  /* Touch-friendly */
+  .nav-links a,.ppt-list li,.facility-card ul li{padding:8px 0}
+  
+  /* ppt-img-card mobile */
+  .ppt-img-card{padding:16px;border-radius:4px}
+  
+  /* BP header */
+  .bp-header{gap:12px}
+  .bp-header .bp-num{font-size:48px}
+  .bp-header h2{font-size:clamp(20px,5vw,30px)}
+}
+
+@media(min-width:769px) and (max-width:1024px){
+  .section,.section-sm{padding:100px 32px}
+  .two-col{gap:48px}
+}
+
+/* Touch device optimizations */
+@media(hover:none){
+  .ppt-img-card:hover,.case-box:hover,.facility-card:hover,.hl-box:hover,.stat-item:hover{
+    transform:none;box-shadow:none
+  }
+  .ppt-img-card:active,.case-box:active,.facility-card:active{transform:scale(0.98)}
+}
+
+@media print{
+  .nav-fixed,.ref-bar{display:none}
+  .section,.section-sm{padding:60px 20px;page-break-inside:avoid}
+  body{font-size:14px}
+}
+
+/* ═══ Leaflet 地图 ═══ */
+.map-wrapper{position:relative;margin:40px auto;max-width:1100px;overflow:hidden}
+.map-container{width:100%;height:520px;background:#f0ede6;border:1px solid var(--line)}
+@media(max-width:768px){.map-container{height:380px}}
+.map-container .leaflet-control-zoom a{color:var(--text)!important}
+/* 自定义图例 */
+.map-legend{position:absolute;bottom:24px;left:24px;z-index:1000;background:rgba(249,246,240,0.95);padding:16px 20px;border:1px solid var(--line);font-size:12px;font-weight:300;line-height:2}
+.map-legend span{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.map-legend .lg-1h{background:rgba(138,166,139,0.3);border:1px solid rgba(138,166,139,0.6)}
+.map-legend .lg-3h{background:rgba(138,166,139,0.18);border:1px solid rgba(138,166,139,0.4)}
+.map-legend .lg-5h{background:rgba(138,166,139,0.08);border:1px solid rgba(138,166,139,0.25)}
+/* 脉冲标记 */
+@keyframes mapPulse{0%{r:6;opacity:0.6}100%{r:18;opacity:0}}
+.map-city-label{background:transparent!important;border:none!important;box-shadow:none!important;font-family:'Noto Sans SC',sans-serif;font-size:10px;color:var(--muted);font-weight:300}
+.map-popup .leaflet-popup-content-wrapper{background:rgba(249,246,240,0.95);border:1px solid var(--line);border-radius:6px;box-shadow:0 4px 20px rgba(0,0,0,0.06)}
+.map-popup .leaflet-popup-tip{display:none}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav-fixed"><div class="nav-inner">
+  <span class="nav-brand">牧歌观光农场 · 商业计划书</span>
+  <ul class="nav-links">
+    <li><a href="#summary">摘要</a></li><li><a href="#market">市场</a></li><li><a href="#position">定位</a></li>
+    <li><a href="#vision">愿景</a></li><li><a href="#location">选址</a></li><li><a href="#facilities">业态</a></li>
+    <li><a href="#strategy">策略</a></li><li><a href="#investment">投资</a></li>
+    <li><a href="#impact">效益</a></li><li><a href="#risk">风险</a></li>    <li><a href="#case">MOKUMOKU</a></li><li><a href="#saiboku">SAIBOKU</a></li>
+  </ul>
+</div></nav>
+
+<!-- ===== COVER ===== -->
+<section class="cover" style="position:relative;overflow:hidden">
+  <div style="position:absolute;inset:0;opacity:0.18;z-index:0">
+    <img src="ppt_images/slide1_0.png" style="width:100%;height:100%;object-fit:cover" alt="">
+  </div>
+  <div style="position:absolute;inset:0;z-index:0;background:linear-gradient(0deg,rgba(249,246,240,0.55),rgba(249,246,240,0.15) 60%,transparent 100%)"></div>
+  <div style="position:relative;z-index:1;text-align:center">
+    <p class="overline">商业计划书 · BUSINESS PLAN</p>
+    <h1>牧歌观光农场项目</h1>
+    <p class="cover-sub">安徽华系黑猪养殖+观光基地<br>以华系黑猪为唯一主题的文旅+产业双轮驱动标杆现代农场</p>
+    <div class="cover-line"></div>
+  </div>
+</section>
+
+<!-- ===== TOC ===== -->
+<section class="section-sm reveal-up">
+  <div class="divider"></div><div class="spacer-40"></div>
+  <h2>目录</h2><div class="spacer-20"></div>
+  <ul class="toc">
+    <li><a href="#summary"><span>一 · 项目摘要</span><span class="toc-num">Executive Summary</span></a></li>
+    <li><a href="#market"><span>二 · 市场机遇</span><span class="toc-num">Market Opportunity</span></a></li>
+    <li><a href="#position"><span>三 · 项目定位</span><span class="toc-num">Project Positioning</span></a></li>
+    <li><a href="#vision"><span>四 · 愿景与规划</span><span class="toc-num">Vision &amp; Planning</span></a></li>
+    <li><a href="#location"><span>五 · 项目所在地</span><span class="toc-num">Location</span></a></li>
+    <li><a href="#facilities"><span>六 · 业态规划</span><span class="toc-num">Business Portfolio</span></a></li>
+    <li><a href="#strategy"><span>七 · 市场策略</span><span class="toc-num">Market Strategy</span></a></li>
+    <li><a href="#investment"><span>八 · 投资与建设计划</span><span class="toc-num">Investment &amp; Timeline</span></a></li>
+    <li><a href="#impact"><span>九 · 经济与社会效益</span><span class="toc-num">Economic &amp; Social Impact</span></a></li>
+    <li><a href="#risk"><span>十 · 风险分析与对策</span><span class="toc-num">Risk Analysis</span></a></li>
+    <li><a href="#case"><span>十一 · 参考案例</span><span class="toc-num">MOKUMOKU</span></a></li>
+    <li><a href="#saiboku"><span>十二 · 参考案例</span><span class="toc-num">SAIBOKU</span></a></li>
+  </ul>
+</section>
+
+<div class="img-banner reveal" style="height:360px"><img src="https://images.unsplash.com/photo-1630585334807-a49f7365367f?w=1400&q=85&auto=format&fit=crop&crop=entropy" alt="田园"></div>
+
+<!-- ===== 一 · 项目摘要 ===== -->
+<section class="section reveal-up" id="summary">
+  <div class="bp-header"><span class="bp-num">01</span><h2>项目摘要</h2></div>
+
+  <p class="lead">
+    牧歌观光农场（暂定名）是以<strong>华系黑猪为唯一主题</strong>，融合"一二三产"的文旅+产业双轮驱动的标杆现代农场。项目位于安徽省淮南市大通区朱家大山（废弃矿山），以日本MOKUMOKU农场为对标，致力于打造中国最大的以中国地方品种猪为核心主题的综合性农场。
+  </p>
+
+  <div class="spacer-40"></div>
+
+  <div class="stats-grid stagger-children reveal">
+    <div class="stat-item"><span class="stat-num">2</span><span class="stat-unit">亿元</span><p class="stat-label">项目总投资</p></div>
+    <div class="stat-item"><span class="stat-num">1.5</span><span class="stat-unit">亿元</span><p class="stat-label">预计年营收</p></div>
+    <div class="stat-item"><span class="stat-num">3,000</span><span class="stat-unit">万元</span><p class="stat-label">年税收贡献</p></div>
+    <div class="stat-item"><span class="stat-num">300</span><span class="stat-unit">人</span><p class="stat-label">直接带动就业</p></div>
+    <div class="stat-item"><span class="stat-num">1,500</span><span class="stat-unit">人</span><p class="stat-label">间接带动就业</p></div>
+  </div>
+
+  <div class="spacer-40"></div>
+
+  <table class="data-table reveal-up">
+    <tr><th>项目名称</th><td>牧歌观光农场（暂定名）— 安徽华系黑猪养殖+观光基地</td></tr>
+    <tr><th>项目地址</th><td>安徽省淮南市大通区朱家大山（废弃矿山生态修复）</td></tr>
+    <tr><th>核心主题</th><td>华系黑猪（中国地方品种猪）</td></tr>
+    <tr><th>产业模式</th><td>"一二三产"融合：一产养殖+二产加工+三产文旅</td></tr>
+    <tr><th>总投资</th><td>2亿元人民币</td></tr>
+    <tr><th>养殖规模</th><td>1,500头种猪存栏 · 商品猪年出栏30,000头</td></tr>
+    <tr><th>接待能力</th><td>日接待2,000人 · 同时住宿300人</td></tr>
+    <tr><th>建设周期</th><td>三阶段（6个月+8个月+8个月）</td></tr>
+    <tr><th>对标案例</th><td>日本三重县 MOKUMOKU农场（年收入70亿日元，年接待50万人）</td></tr>
+  </table>
+</section>
+
+<!-- ===== 二 · 市场机遇 ===== -->
+<section class="section reveal-up" id="market">
+  <div class="bp-header"><span class="bp-num">02</span><h2>市场机遇</h2></div>
+
+  <div class="two-col stagger-children reveal">
+    <div>
+      <p class="col-label">行业趋势</p>
+      <ul class="ppt-list">
+        <li><strong>亲子研学市场爆发增长：</strong>城市家庭对自然教育、生态种养殖体验的需求持续扩大。MOKUMOKU农场数据表明，70%客群为家庭用户，平均停留4-5小时，复游率超40%。</li>
+        <li><strong>农旅融合政策红利：</strong>国家大力推进乡村振兴战略，"农业+旅游+康养"综合体成为政策重点支持方向。废弃矿山生态修复叠加农旅开发，符合"绿水青山就是金山银山"的发展理念。安徽省及淮南市对农业产业化、文旅融合项目有多项配套扶持政策。</li>
+        <li><strong>种业振兴与畜禽遗传资源保护：</strong>2021年中央深改委审议通过《种业振兴行动方案》，将种源安全提升至国家战略高度，种业振兴纳入省级政府粮食安全考核。全国农业种质资源普查新发现红灯笼猪等珍稀地方猪品种并实施抢救性保护。农业农村部确定国家级畜禽遗传资源保种场体系，《全国畜禽遗传资源名录》将地方猪品种保护列为重点。2026年国务院《政府工作报告》及"十五五"规划纲要均明确提出"深入实施种业振兴行动，加强种质资源保护利用"。项目以华系黑猪为核心主题、建立基因库引入多品种种质资源，与国家级战略方向高度一致，具备获得种业振兴专项支持的潜力。</li>
+        <li><strong>地方猪品种保护与消费升级：</strong>中国89个地方猪品种中大部分濒临灭绝，国家对种质资源保护日益重视。同时，消费者对高品质、可溯源的特色猪肉需求快速增长。</li>
+        <li><strong>同质化文旅急待破局：</strong>当前地方文旅项目高度同质化，缺乏独特主题和持续吸引力的项目，以"黑猪"为核心IP的差异化定位具备稀缺性。</li>
+      </ul>
+    </div>
+    <div>
+      <p class="col-label">市场数据</p>
+      <ul class="ppt-list">
+        <li>中国每年消费<strong>7亿头</strong>生猪，超过<strong>97%</strong>为国外品种</li>
+        <li>项目1.5小时交通圈覆盖<strong>~3,400万</strong>居民</li>
+        <li>线上次日达覆盖长三角<strong>2.3亿</strong>人口</li>
+        <li>MOKUMOKU验证：农场年接待<strong>50万</strong>人次，客单价<strong>~1,000元</strong>RMB，复游率<strong>40%+</strong></li>
+        <li>MOKUMOKU衍生品占总营收<strong>30%</strong>，IP授权超<strong>50家</strong>品牌</li>
+      </ul>
+
+      <div class="spacer-20"></div>
+      <p class="col-label">核心结论</p>
+      <p class="col-text">
+        MOKUMOKU农场的成功证明：<strong>一个交通区位并不突出、没有风景名胜的城镇（青山镇，居民不足10万），可以凭借单一地方猪品种（伊贺猪），通过三产融合打造出年收入70亿日元的农场。</strong>淮南项目拥有更优越的交通条件和人口覆盖，对标可行性充分。
+      </p>
+    </div>
+  </div>
+
+  <div class="spacer-20"></div>
+
+  <!-- SAIBOKU 市场验证 -->
+  <div class="hl-box reveal-left" style="border-left-color:var(--earth)">
+    <h3>SAIBOKU（埼玉种畜牧场）— 双重验证</h3>
+    <p class="body-text">
+      <strong>80年持续经营证明猪肉主题农场的长期生命力。</strong>1946年从种猪育种起步，发展为集养殖、加工、零售、餐饮、温泉于一体的「食与健康的理想乡」。
+    </p>
+    <div class="stats-grid stagger-children reveal" style="padding:0;margin-top:20px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:24px">
+      <div class="stat-item"><span class="stat-num">80</span><span class="stat-unit">年</span><p class="stat-label">持续经营</p></div>
+      <div class="stat-item"><span class="stat-num">1h</span><span class="stat-unit">车程</span><p class="stat-label">东京→日高市</p></div>
+      <div class="stat-item"><span class="stat-num">DLG</span><span class="stat-unit">金赏</span><p class="stat-label">国际品质认证</p></div>
+      <div class="stat-item"><span class="stat-num">2,300+</span><span class="stat-unit">人</span><p class="stat-label">养猪研修生培养</p></div>
+    </div>
+    <p class="caption" style="margin-top:12px">
+      核心启示：种源深耕构建不可复制的壁垒 + 一貫体制（育种→加工→零售→餐饮）全程自控 + 品牌即目的地（非观光地，消费者专程前往）。与MOKUMOKU形成「产业纵深+文旅体验」的双标杆组合，验证猪肉主题农场的两条成功路径。
+    </p>
+  </div>
+</section>
+
+<!-- ===== 三 · 项目定位 ===== -->
+<section class="section reveal-up" id="position">
+  <div class="bp-header"><span class="bp-num">03</span><h2>项目定位</h2></div>
+
+  <p class="lead reveal">
+    【牧歌观光农场（暂定）】定位于以<strong>华系黑猪为唯一主题</strong>、融合"一二三产"的文旅+产业双轮驱动的<strong>标杆现代农场</strong>。
+  </p>
+
+  <div class="spacer-20"></div>
+  <p class="body-text">
+    以"华系黑猪"为核心主题，通过"1个基地+n个卫星厂/所/舍"的模式在总部基地整合全产业链，基地设立<strong>8个功能区</strong>。
+  </p>
+
+  <div class="spacer-40"></div>
+
+  <div class="two-col stagger-children reveal">
+    <div>
+      <p class="col-label">文旅赋能产业</p>
+      <p class="col-text">以"黑猪"为核心的文旅带动传统产业的品牌打造和宣传，打造企业的护城河、强化品牌内核和提升产品的竞争力。</p>
+    </div>
+    <div>
+      <p class="col-label">产业赋能文旅</p>
+      <p class="col-text">结合产业，赋与当前高度同质化的地方文旅行业新内涵，通过沉浸性体验和后续刚需性强、复购性高的产品销售有效增加客户的粘性。立足于安徽本地，辐射周边六省（5小时交通圈）。</p>
+    </div>
+  </div>
+
+  <div class="spacer-40"></div>
+
+  <div class="hl-box reveal-left">
+    <h3>差异化竞争优势</h3>
+    <ul class="ppt-list">
+      <li><strong>唯一性：</strong>安徽省乃至华东地区唯一以华系黑猪为核心主题的综合性农场，品类占位空白。</li>
+      <li><strong>三产闭环：</strong>"育种→养殖→加工→餐饮→体验→电商→会员"完整价值链，摆脱单一产业天花板。</li>
+      <li><strong>IP驱动：</strong>以"华系黑猪"为超级符号，横向拓展IP授权（餐饮、服装、饰品、食品等），建立品牌矩阵。</li>
+      <li><strong>模式验证：</strong>日本MOKUMOKU农场已验证该模式的可持续性和盈利能力，本项目在此基础上进行中国本土化适配。</li>
+    </ul>
+  </div>
+
+  <div class="spacer-20"></div>
+
+  <!-- PPT Slide 2: 双轮驱动模型卡片 -->
+  <div class="ppt-img-card reveal-scale" style="text-align:left;padding:40px 48px">
+    <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:24px;align-items:center">
+      <div style="text-align:center;padding:24px;background:rgba(138,166,139,0.05);border-radius:8px">
+        <p style="font-size:12px;letter-spacing:4px;color:var(--green);margin-bottom:8px">文旅赋能产业</p>
+        <p style="font-size:14px;font-weight:300;line-height:1.8">
+          以"黑猪"为核心的文旅带动传统产业的品牌打造和宣传<br>
+          <span style="font-size:12px;color:var(--muted)">打造企业护城河 · 强化品牌内核 · 提升产品竞争力</span>
+        </p>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+        <span style="font-family:'Fraunces',serif;font-style:italic;font-size:32px;color:var(--green);opacity:0.3">↔</span>
+        <span style="font-size:10px;color:var(--muted);letter-spacing:2px">双轮驱动</span>
+      </div>
+      <div style="text-align:center;padding:24px;background:rgba(138,166,139,0.05);border-radius:8px">
+        <p style="font-size:12px;letter-spacing:4px;color:var(--green);margin-bottom:8px">产业赋能文旅</p>
+        <p style="font-size:14px;font-weight:300;line-height:1.8">
+          结合产业赋予同质化文旅新内涵<br>
+          <span style="font-size:12px;color:var(--muted)">沉浸式体验 · 刚需复购 · 增加客户粘性</span>
+        </p>
+      </div>
+    </div>
+    <p class="caption" style="text-align:center;margin-top:16px">"1个基地 + n个卫星厂/所/舍" · 基地设立8个功能区 · 辐射周边六省5小时交通圈</p>
+  </div>
+</section>
+
+<!-- ===== 四 · 愿景与规划 ===== -->
+<section class="section reveal-up" id="vision">
+  <div class="bp-header"><span class="bp-num">04</span><h2>愿景与规划</h2></div>
+
+  <p class="lead"><strong>愿景：</strong>打造中国最大的以中国地方品种猪（农业农村部《全国畜禽遗传资源名录》）为核心主题，以宣传和推广本土品种猪为目标，集养殖、科普教育、观光休闲为一体的综合性农场。本项目与国家级种业振兴战略、《全国畜禽遗传资源名录》保护方向高度契合。</p>
+
+  <div class="spacer-40"></div>
+  <p class="col-label">项目背景</p>
+  <ul class="ppt-list" style="margin-top:8px">
+    <li>中国是全世界猪品种资源最丰富的国家（89个地方品种），但大部分品种频临灭绝</li>
+    <li>中国每年消费7亿头猪，但是超过97%的猪是国外品种，在种源和育种技术上完全依赖于少数几个国家和企业，对中国粮食安全形成巨大威胁</li>
+    <li>目前的主要养殖模式不仅消耗了大量的粮食（与人争粮），而且对环境造成了巨大的破坏，并且也产生了很多食品安全问题（抗生素、重金属、农残、药残等严重超标）</li>
+    <li>绝大部分的消费者生活在城市、远离农业生产，对于包含生态种养殖内容的亲子体验有强烈的需求</li>
+  </ul>
+
+  <div class="spacer-40"></div>
+  <p class="col-label">规划规模和收益</p>
+  <p class="body-text" style="margin-top:8px">
+    项目规划的黑猪养殖规模为1500头种猪存栏和商品猪年出栏3万头产能，达产后成为<strong>安徽省最大的黑猪养殖基地</strong>和全国领先的黑猪育种基地。农场内建有部分育种和育肥的设施，能够满足1/3的目标规模，其余存栏和产能通过在附近周边与农户（100户）共建或合作代养的模式来达成。
+  </p>
+  <p class="body-text" style="margin-top:8px">
+    与农场内生态养殖区匹配的会有先进的智能化饲喂管理系统和粪污处理系统，可供游客参观。
+  </p>
+  <p class="body-text" style="margin-top:8px">
+    农场可每天接待2000人，同时供300人在园区内住宿，以及举办会议、婚礼、发布会等活动。
+  </p>
+  <p class="body-text" style="margin-top:8px">
+    建完运营后，农场经营收入主要来源自门票销售（暂定不超过30元/人，8岁以下儿童和65岁以上老人免费）、餐饮住宿/园区产品销售，和线上会员销售，以及通过IP横向合作产生的产品销售。预计年营收可达1.5亿元，年税收贡献达3000万元，直接带动就业300人，间接带动1500人就业。
+  </p>
+</section>
+
+<!-- 黑猪横幅 -->
+<div class="img-banner reveal" style="height:400px"><img src="https://images.unsplash.com/photo-1688534482656-60a9f377f5af?w=1400&q=85&auto=format&fit=crop&crop=entropy" alt="华系黑猪"></div>
+
+<!-- ===== 五 · 项目所在地 ===== -->
+<section class="section reveal-up" id="location">
+  <div class="bp-header"><span class="bp-num">05</span><h2>项目所在地（拟）</h2></div>
+
+  <div class="two-col stagger-children reveal">
+    <div>
+      <p class="body-text">
+        <strong>淮南市大通区朱家大山</strong><br>
+        废弃矿山<br><br>
+        定位：<strong>区域周末/小长假亲子游首选地</strong>
+      </p>
+
+      <div class="spacer-20"></div>
+      <div class="hl-box reveal-left" style="margin:0">
+        <h3>选址优势</h3>
+        <ul class="ppt-list">
+          <li><strong>废弃矿山生态修复：</strong>符合国家生态文明建设方向，政策支持力度大，用地成本可控。</li>
+          <li><strong>长三角腹地：</strong>处于华东核心区域，辐射周边六省，高消费力人群密集。</li>
+          <li><strong>差异化明显：</strong>该区域暂无同类型主题农场，竞争空白。</li>
+        </ul>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center">
+      <svg viewBox="0 0 460 460" style="width:100%;max-width:440px" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="2" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <radialGradient id="fill1" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#8AA68B" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#8AA68B" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <!-- 底纹 -->
+        <rect width="460" height="460" fill="#F9F6F0"/>
+        <g opacity="0.08">
+          <line x1="0" y1="115" x2="460" y2="115" stroke="#8AA68B" stroke-width="0.5"/>
+          <line x1="0" y1="230" x2="460" y2="230" stroke="#8AA68B" stroke-width="0.5"/>
+          <line x1="0" y1="345" x2="460" y2="345" stroke="#8AA68B" stroke-width="0.5"/>
+          <line x1="115" y1="0" x2="115" y2="460" stroke="#8AA68B" stroke-width="0.5"/>
+          <line x1="230" y1="0" x2="230" y2="460" stroke="#8AA68B" stroke-width="0.5"/>
+          <line x1="345" y1="0" x2="345" y2="460" stroke="#8AA68B" stroke-width="0.5"/>
+        </g>
+
+        <!-- ═══ 环 1: 1小时 ═══ -->
+        <circle cx="230" cy="230" r="0" fill="url(#fill1)" opacity="0">
+          <animate attributeName="r" values="0;68;68" dur="2.5s" fill="freeze" begin="0.3s" calcMode="spline" keySplines="0.25 0.1 0.25 1;0 0 1 1"/>
+          <animate attributeName="opacity" values="0;1;0.6" dur="2.5s" fill="freeze" begin="0.3s"/>
+        </circle>
+        <circle cx="230" cy="230" r="0" fill="none" stroke="#8AA68B" stroke-width="1.2" stroke-dasharray="4 8" opacity="0">
+          <animate attributeName="r" values="0;68;68" dur="2.5s" fill="freeze" begin="0.3s" calcMode="spline" keySplines="0.25 0.1 0.25 1;0 0 1 1"/>
+          <animate attributeName="opacity" values="0;0.6;0.4" dur="2.5s" fill="freeze" begin="0.3s"/>
+        </circle>
+        <!-- 环1标签 -->
+        <g opacity="0">
+          <animate attributeName="opacity" values="0;0;1" dur="2.5s" fill="freeze" begin="1s"/>
+          <rect x="178" y="148" width="104" height="22" rx="11" fill="#8AA68B" opacity="0.85"/>
+          <text x="230" y="163" text-anchor="middle" font-family="Noto Sans SC,sans-serif" font-size="11" fill="#F9F6F0" font-weight="400">1h · 安徽北部</text>
+        </g>
+
+        <!-- ═══ 环 2: 3小时 ═══ -->
+        <circle cx="230" cy="230" r="0" fill="url(#fill1)" opacity="0">
+          <animate attributeName="r" values="0;140;140" dur="2.8s" fill="freeze" begin="1.8s" calcMode="spline" keySplines="0.25 0.1 0.25 1;0 0 1 1"/>
+          <animate attributeName="opacity" values="0;0.8;0.4" dur="2.8s" fill="freeze" begin="1.8s"/>
+        </circle>
+        <circle cx="230" cy="230" r="0" fill="none" stroke="#8AA68B" stroke-width="1" stroke-dasharray="3 8" opacity="0">
+          <animate attributeName="r" values="0;140;140" dur="2.8s" fill="freeze" begin="1.8s" calcMode="spline" keySplines="0.25 0.1 0.25 1;0 0 1 1"/>
+          <animate attributeName="opacity" values="0;0.5;0.35" dur="2.8s" fill="freeze" begin="1.8s"/>
+        </circle>
+
+        <!-- 连线：淮南→江苏 -->
+        <line x1="230" y1="230" x2="330" y2="160" stroke="#8AA68B" stroke-width="0.8" stroke-dasharray="3 5" opacity="0">
+          <animate attributeName="opacity" values="0;0;0.4" dur="2.8s" fill="freeze" begin="2.6s"/>
+        </line>
+        <!-- 节点：江苏 -->
+        <g opacity="0">
+          <animate attributeName="opacity" values="0;0;1" dur="2.8s" fill="freeze" begin="2.6s"/>
+          <circle cx="330" cy="160" r="22" fill="#8AA68B" opacity="0.12"/>
+          <circle cx="330" cy="160" r="3" fill="#8AA68B"/>
+          <text x="330" y="196" text-anchor="middle" font-family="Noto Serif SC,serif" font-size="13" fill="#8AA68B" font-weight="400">江苏</text>
+          <text x="330" y="210" text-anchor="middle" font-family="Noto Sans SC,sans-serif" font-size="10" fill="#C4A07A" font-weight="300">3h</text>
+        </g>
+
+        <!-- 连线：淮南→河南 -->
+        <line x1="230" y1="230" x2="122" y2="120" stroke="#8AA68B" stroke-width="0.8" stroke-dasharray="3 5" opacity="0">
+          <animate attributeName="opacity" values="0;0;0.4" dur="2.8s" fill="freeze" begin="2.6s"/>
+        </line>
+        <!-- 节点：河南 -->
+        <g opacity="0">
+          <animate attributeName="opacity" values="0;0;1" dur="2.8s" fill="freeze" begin="2.6s"/>
+          <circle cx="122" cy="120" r="22" fill="#8AA68B" opacity="0.12"/>
+          <circle cx="122" cy="120" r="3" fill="#8AA68B"/>
+          <text x="122" y="156" text-anchor="middle" font-family="Noto Serif SC,serif" font-size="13" fill="#8AA68B" font-weight="400">河南</text>
+          <text x="122" y="170" text-anchor="middle" font-family="Noto Sans SC,sans-serif" font-size="10" fill="#C4A07A" font-weight="300">3h</text>
+        </g>
+
+        <!-- ═══ 环 3: 5小时 ═══ -->
+        <circle cx="230" cy="230" r="0" fill="url(#fill1)" opacity="0">
+          <animate attributeName="r" values="0;210;210" dur="3s" fill="freeze" begin="3.6s" calcMode="spline" keySplines="0.25 0.1 0.25 1;0 0 1 1"/>
+          <animate attributeName="opacity" values="0;0.6;0.25" dur="3s" fill="freeze" begin="3.6s"/>
+        </circle>
+        <circle cx="230" cy="230" r="0" fill="none" stroke="#8AA68B" stroke-width="1" stroke-dasharray="3 8" opacity="0">
+          <animate attributeName="r" values="0;210;210" dur="3s" fill="freeze" begin="3.6s" calcMode="spline" keySplines="0.25 0.1 0.25 1;0 0 1 1"/>
+          <animate attributeName="opacity" values="0;0.5;0.3" dur="3s" fill="freeze" begin="3.6s"/>
+        </circle>
+
+        <!-- 连线 + 节点：山东 -->
+        <line x1="230" y1="230" x2="230" y2="55" stroke="#8AA68B" stroke-width="0.8" stroke-dasharray="3 5" opacity="0">
+          <animate attributeName="opacity" values="0;0;0.4" dur="3s" fill="freeze" begin="4.5s"/>
+        </line>
+        <g opacity="0">
+          <animate attributeName="opacity" values="0;0;1" dur="3s" fill="freeze" begin="4.5s"/>
+          <circle cx="230" cy="55" r="22" fill="#8AA68B" opacity="0.12"/>
+          <circle cx="230" cy="55" r="3" fill="#8AA68B"/>
+          <text x="230" y="48" text-anchor="middle" font-family="Noto Serif SC,serif" font-size="13" fill="#8AA68B" font-weight="400">山东</text>
+          <text x="230" y="85" text-anchor="middle" font-family="Noto Sans SC,sans-serif" font-size="10" fill="#C4A07A" font-weight="300">5h</text>
+        </g>
+
+        <!-- 连线 + 节点：浙江 -->
+        <line x1="230" y1="230" x2="360" y2="300" stroke="#8AA68B" stroke-width="0.8" stroke-dasharray="3 5" opacity="0">
+          <animate attributeName="opacity" values="0;0;0.4" dur="3s" fill="freeze" begin="4.5s"/>
+        </line>
+        <g opacity="0">
+          <animate attributeName="opacity" values="0;0;1" dur="3s" fill="freeze" begin="4.5s"/>
+          <circle cx="360" cy="300" r="22" fill="#8AA68B" opacity="0.12"/>
+          <circle cx="360" cy="300" r="3" fill="#8AA68B"/>
+          <text x="360" y="336" text-anchor="middle" font-family="Noto Serif SC,serif" font-size="13" fill="#8AA68B" font-weight="400">浙江</text>
+          <text x="360" y="350" text-anchor="middle" font-family="Noto Sans SC,sans-serif" font-size="10" fill="#C4A07A" font-weight="300">5h</text>
+        </g>
+
+        <!-- 连线 + 节点：湖北 -->
+        <line x1="230" y1="230" x2="130" y2="340" stroke="#8AA68B" stroke-width="0.8" stroke-dasharray="3 5" opacity="0">
+          <animate attributeName="opacity" values="0;0;0.4" dur="3s" fill="freeze" begin="4.5s"/>
+        </line>
+        <g opacity="0">
+          <animate attributeName="opacity" values="0;0;1" dur="3s" fill="freeze" begin="4.5s"/>
+          <circle cx="130" cy="340" r="22" fill="#8AA68B" opacity="0.12"/>
+          <circle cx="130" cy="340" r="3" fill="#8AA68B"/>
+          <text x="130" y="376" text-anchor="middle" font-family="Noto Serif SC,serif" font-size="13" fill="#8AA68B" font-weight="400">湖北</text>
+          <text x="130" y="390" text-anchor="middle" font-family="Noto Sans SC,sans-serif" font-size="10" fill="#C4A07A" font-weight="300">5h</text>
+        </g>
+
+        <!-- ═══ 圆心：淮南 ═══ -->
+        <circle cx="230" cy="230" r="12" fill="#8AA68B" opacity="0.15" filter="url(#glow)">
+          <animate attributeName="r" values="12;18;12" dur="2.5s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.15;0.06;0.15" dur="2.5s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="230" cy="230" r="4.5" fill="#8AA68B"/>
+        <circle cx="230" cy="230" r="2" fill="#F9F6F0"/>
+
+        <!-- 淮南标签 -->
+        <rect x="195" y="250" width="70" height="24" rx="12" fill="#3A3A3A" opacity="0.88"/>
+        <text x="230" y="266" text-anchor="middle" font-family="Noto Serif SC,serif" font-size="14" fill="#F9F6F0" font-weight="400">淮南市</text>
+
+        <!-- 底栏信息 -->
+        <g opacity="0">
+          <animate attributeName="opacity" values="0;0;1" dur="5s" fill="freeze" begin="5.5s"/>
+          <text x="230" y="435" text-anchor="middle" font-family="Noto Sans SC,sans-serif" font-size="10" fill="#C4A07A" font-weight="300" letter-spacing="3">
+            华东腹地 · 辐射六省 · 覆盖数千万人口
+          </text>
+        </g>
+      </svg>
+
+      <p class="body-text" style="margin-top:24px">
+        立足于淮南市<br>
+        1小时交通圈覆盖安徽北部区域<br>
+        3小时交通圈覆盖安徽省内大部分区域，以及江苏省、河南省部分区域<br>
+        5小时交通圈辐射到浙江省、湖北省、山东省等区域
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 交互式地图：交通圈可视化 -->
+<div class="section-sm reveal-up">
+<div class="map-wrapper">
+  <div id="farmMap" class="map-container"></div>
+  <div class="map-legend">
+    <div><span class="lg-1h"></span> 1小时交通圈 · 安徽北部</div>
+    <div><span class="lg-3h"></span> 3小时交通圈 · 安徽全省+江苏+河南</div>
+    <div><span class="lg-5h"></span> 5小时交通圈 · 浙江+湖北+山东</div>
+  </div>
+</div>
+</div>
+
+<!-- ===== 六 · 业态规划 ===== -->
+<section class="section reveal-up" id="facilities">
+  <div class="bp-header"><span class="bp-num">06</span><h2>业态规划：沉浸体现式文旅基地</h2></div>
+
+  <p class="col-label">主导产业（产业环节）</p>
+
+  <!-- PPT Slide 5: 产业链流程图 -->
+  <div class="ppt-img-card reveal-scale" style="text-align:left;padding:36px 40px;margin:16px 0 24px">
+    <div style="display:flex;align-items:center;gap:0;flex-wrap:wrap;justify-content:center">
+      <div style="text-align:center;padding:16px 20px;min-width:90px">
+        <p style="font-size:11px;letter-spacing:2px;color:var(--green);margin-bottom:6px">育种/基因库</p>
+        <p style="font-size:20px;font-weight:300">🧬</p>
+        <p style="font-size:12px;color:var(--muted);margin-top:4px">研发</p>
+      </div>
+      <span style="color:var(--green);opacity:0.3;font-size:20px">→</span>
+      <div style="text-align:center;padding:16px 20px;min-width:90px">
+        <p style="font-size:11px;letter-spacing:2px;color:var(--green);margin-bottom:6px">牧场+农户</p>
+        <p style="font-size:20px;font-weight:300">🐖</p>
+        <p style="font-size:12px;color:var(--muted);margin-top:4px">生产</p>
+      </div>
+      <span style="color:var(--green);opacity:0.3;font-size:20px">→</span>
+      <div style="text-align:center;padding:16px 20px;min-width:90px">
+        <p style="font-size:11px;letter-spacing:2px;color:var(--green);margin-bottom:6px">肉制品·菜品</p>
+        <p style="font-size:20px;font-weight:300">🔪</p>
+        <p style="font-size:12px;color:var(--muted);margin-top:4px">加工</p>
+      </div>
+      <span style="color:var(--green);opacity:0.3;font-size:20px">→</span>
+      <div style="text-align:center;padding:16px 20px;min-width:90px">
+        <p style="font-size:11px;letter-spacing:2px;color:var(--green);margin-bottom:6px">休闲·科普</p>
+        <p style="font-size:20px;font-weight:300">🍽️</p>
+        <p style="font-size:12px;color:var(--muted);margin-top:4px">餐饮</p>
+      </div>
+      <span style="color:var(--green);opacity:0.3;font-size:20px">→</span>
+      <div style="text-align:center;padding:16px 20px;min-width:90px">
+        <p style="font-size:11px;letter-spacing:2px;color:var(--green);margin-bottom:6px">直播·电商</p>
+        <p style="font-size:20px;font-weight:300">📡</p>
+        <p style="font-size:12px;color:var(--muted);margin-top:4px">销售</p>
+      </div>
+    </div>
+  </div>
+
+  <ul class="ppt-list" style="margin-top:6px">
+    <li><strong>育种/黑猪基因库</strong> — 研发</li>
+    <li><strong>牧场+周边农户养殖、园区有机蔬果种植</strong> — 生产</li>
+    <li><strong>肉制品加工、菜品烹饪</strong> — 加工</li>
+    <li><strong>休闲娱乐、餐饮、科普教育</strong> — 餐饮</li>
+    <li><strong>直播、带货/电商销售、媒体宣传</strong> — 销售</li>
+  </ul>
+
+  <div class="spacer-20"></div>
+  <p class="col-label">文旅产品</p>
+  <ul class="ppt-list" style="margin-top:6px">
+    <li>观光游览/网红打卡 · 科普教育 · 博览会展/会议 · 美食餐饮 · 休闲观光/度假/体验 · IP品牌打造/购物（线上+线下）</li>
+  </ul>
+
+  <div class="spacer-20"></div>
+  <p class="col-label">具体设施与体验</p>
+  <div class="facilities-grid stagger-children reveal">
+    <div class="facility-card">
+      <h3>互动体验</h3>
+      <ul>
+        <li>黑猪农场（近距离接触）</li><li>小菜园（有机）</li><li>猪猪婚礼礼堂</li>
+        <li>喂猪体验</li><li>黑猪认养</li><li>有机菜园认养</li><li>小猪竞拍</li>
+      </ul>
+    </div>
+    <div class="facility-card">
+      <h3>科普教育</h3>
+      <ul>
+        <li>猪博物馆</li><li>猪基因库</li><li>肉食品制作</li>
+        <li>猪主题馆</li><li>黑猪研讨会</li><li>每年一度的黑猪美食博览会</li>
+      </ul>
+    </div>
+    <div class="facility-card">
+      <h3>美食餐饮</h3>
+      <ul>
+        <li>黑猪中餐厅</li><li>日式黑猪肉料理</li><li>美式黑猪烤肉</li>
+        <li>小猪咖啡厅</li><li>黑猪快餐车</li>
+        <li>黑猪肉肠/包子/火腿制作体验/手工作坊</li>
+        <li>各式餐厅/餐车 — 10个</li>
+        <li>庄严餐厅一个，可容纳200人同时聚餐</li>
+      </ul>
+    </div>
+    <div class="facility-card">
+      <h3>住宿</h3>
+      <ul>
+        <li>山景/湖景独栋 × 10</li><li>联排山居loft × 20</li>
+        <li>露营小屋 × 15个</li><li>房车 × 15个</li>
+        <li>可同时容纳80个家庭或300人住宿</li>
+      </ul>
+    </div>
+    <div class="facility-card">
+      <h3>会议与活动</h3>
+      <ul>
+        <li>大型会议室一间，可容200人</li>
+        <li>小型会议室两间，每间可容纳40-50人</li>
+        <li>篝火晚会</li><li>露天电影</li><li>湖边步行栈道</li>
+        <li>新四军纪念林等其它活动设施</li>
+        <li>猪主题的各种活动设施和打卡点</li>
+      </ul>
+    </div>
+    <div class="facility-card">
+      <h3>直播与电商</h3>
+      <ul>
+        <li>直播基地：15个直播间</li>
+        <li>网络达人宣传直播和打卡</li>
+        <li>线上直播带货</li>
+        <li>会员体系</li>
+        <li>IP横向合作产品销售</li>
+        <li>猪博物馆/基因库 — 1个</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 黑猪特写 -->
+<div class="img-banner reveal" style="height:360px"><img src="https://images.unsplash.com/photo-1657965361948-032cc1310181?w=1400&q=85&auto=format&fit=crop&crop=entropy" alt="黑猪"></div>
+
+<!-- ===== 七 · 市场策略 ===== -->
+<section class="section reveal-up" id="strategy">
+  <div class="bp-header"><span class="bp-num">07</span><h2>市场策略</h2></div>
+
+  <!-- 市场覆盖：网页原生可视化 -->
+  <div class="reveal-scale" style="margin-bottom:40px">
+    <!-- 三层覆盖 -->
+    <div style="display:flex;flex-wrap:wrap;gap:2px;background:var(--line)">
+      <div style="flex:1;min-width:200px;background:var(--cream);padding:36px 28px;text-align:center">
+        <p style="font-size:11px;letter-spacing:4px;color:var(--green);margin-bottom:10px">线下 · 1.5h 交通圈</p>
+        <p style="font-family:'Fraunces',serif;font-style:italic;font-weight:300;font-size:48px;color:var(--green);line-height:1">3,400<span style="font-size:20px">万</span></p>
+        <p style="font-size:13px;color:var(--muted);margin-top:6px">安徽北部居民</p>
+        <p style="font-size:11px;color:var(--muted);margin-top:2px;opacity:0.7">周末/小长假亲子游首选</p>
+      </div>
+      <div style="flex:1.4;min-width:220px;background:var(--cream);padding:36px 28px;text-align:center">
+        <p style="font-size:11px;letter-spacing:4px;color:var(--green);margin-bottom:10px">线上 · 次日达</p>
+        <p style="font-family:'Fraunces',serif;font-style:italic;font-weight:300;font-size:48px;color:var(--green);line-height:1">2.3<span style="font-size:20px">亿</span></p>
+        <p style="font-size:13px;color:var(--muted);margin-top:6px">长三角地区人口</p>
+        <p style="font-size:11px;color:var(--muted);margin-top:2px;opacity:0.7">线上产品销售 · 会员复购</p>
+      </div>
+      <div style="flex:1;min-width:200px;background:var(--cream);padding:36px 28px;text-align:center">
+        <p style="font-size:11px;letter-spacing:4px;color:var(--green);margin-bottom:10px">云仓 · 全国覆盖</p>
+        <p style="font-family:'Fraunces',serif;font-style:italic;font-weight:300;font-size:48px;color:var(--green);line-height:1">华南<span style="font-size:16px">+</span>华北</p>
+        <p style="font-size:13px;color:var(--muted);margin-top:6px">双云仓布局</p>
+        <p style="font-size:11px;color:var(--muted);margin-top:2px;opacity:0.7">黑猪肉食品销往全国</p>
+      </div>
+    </div>
+    <p class="caption" style="text-align:center;margin-top:16px">市场覆盖层级：线下体验引流 + 线上次日达复购 + 全国云仓延展</p>
+  </div>
+
+  <div class="two-col stagger-children reveal">
+    <div>
+      <p class="col-label">市场覆盖</p>
+      <ul class="ppt-list">
+        <li>通过观光农场，线下有效覆盖（1.5小时内交通时间）居民近3400万人</li>
+        <li>线上产品销售有效覆盖（次日达）长三角地区2.3亿人口；此外，在华南、华北设置云仓，产品（黑猪肉食品）销售可覆盖全国大部分地区</li>
+        <li>重点目标覆盖城市群</li>
+      </ul>
+
+      <div class="spacer-20"></div>
+      <p class="col-label">IP与品牌策略</p>
+      <ul class="ppt-list">
+        <li>通过核心IP打造，横向联合餐饮、娱乐、服装、饰品、食品等进行合作，建立完整品牌矩阵；此外，通过与网络达人建立合作，提高知名度</li>
+      </ul>
+    </div>
+    <div>
+      <p class="col-label">会员与直播策略</p>
+      <ul class="ppt-list">
+        <li>农场运营采取会员制模式，建立会员体系</li>
+        <li>农场设置直播基地，通过附近网络达人宣传直播和打卡提升农场热度，带来线下农场参观引流和线上直播带货</li>
+      </ul>
+
+      <div class="spacer-20"></div>
+      <div class="hl-box reveal-left" style="margin:0">
+        <h3>商业模式闭环</h3>
+        <p class="body-text">
+          <strong>线下体验 → 现场消费 → 会员注册 → 线上复购</strong><br><br>
+          参考MOKUMOKU验证模型：餐饮、园内消费、会员平台农产品销售各占营收约1/3，形成稳定多元的收入结构。
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 八 · 投资与建设计划 ===== -->
+<section class="section reveal-up" id="investment">
+  <div class="bp-header"><span class="bp-num">08</span><h2>投资与建设计划</h2></div>
+
+  <div class="mega-stat reveal">
+    <span class="number">2</span><span class="label">亿元<br>项目预计总投入</span>
+  </div>
+
+  <div class="spacer-20"></div>
+  <table class="data-table reveal-up">
+    <tr><th>投资项目</th><th>金额（万元）</th><th>说明</th></tr>
+    <tr><td>生态养殖和种植</td><td>8,600</td><td>生物资产和智能设备采购；农场内新建300头种猪存栏和2000头育肥猪产能，以及配套的场舍、设备、实验室、办公和工作人员住宿等；农场外一个种猪基地和自有/合作的育肥场</td></tr>
+    <tr><td>餐饮住宿和直播基地</td><td>3,200</td><td>10个餐厅/餐车+庄严餐厅+住宿设施+15个直播间</td></tr>
+    <tr><td>博物馆/基因库</td><td>1,800</td><td>计划引入至少20个品种种质资源</td></tr>
+    <tr><td>农场内土建、装修及配套活动设施</td><td>7,500</td><td>道路、景观、会议中心、活动场地等基础设施</td></tr>
+    <tr><td><strong>合计</strong></td><td><strong>≈2亿元</strong></td><td></td></tr>
+  </table>
+
+  <div class="spacer-40"></div>
+  <p class="col-label">项目建设计划</p>
+  <div class="phase-list stagger-children reveal" style="margin-top:16px">
+    <div class="phase-item">
+      <span class="phase-tag">Phase 1</span>
+      <div class="phase-content">
+        <h3>第一阶段 · 6个月</h3>
+        <ul>
+          <li>完成项目整体规划和会员体系开发</li>
+          <li>完成农场大门区域建设和主要功能区框架</li>
+          <li>农场内养殖和种植区域建设，并实现引种</li>
+          <li>部分餐饮和直播基地建设完成</li>
+        </ul>
+      </div>
+    </div>
+    <div class="phase-item">
+      <span class="phase-tag">Phase 2</span>
+      <div class="phase-content">
+        <h3>第二阶段 · 8个月</h3>
+        <ul>
+          <li>全部餐饮设施建成并开业</li>
+          <li>部分住宿建设完成，可同时接待至少100人</li>
+          <li>农场内休闲观光设施部分完成建设</li>
+          <li>完成博物馆/基因库的规划</li>
+          <li>合作养殖基地开始投入生产</li>
+        </ul>
+      </div>
+    </div>
+    <div class="phase-item">
+      <span class="phase-tag">Phase 3</span>
+      <div class="phase-content">
+        <h3>第三阶段 · 8个月</h3>
+        <ul>
+          <li>完成全部住宿和休闲观光设施建设</li>
+          <li>完成博物馆/基因库建设并投入使用</li>
+          <li>整个农场所有建设都完成投入使用</li>
+          <li>核心IP横向合作开始产品销售</li>
+          <li>相关会议的筹备和举办</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 九 · 经济与社会效益 ===== -->
+<section class="section reveal-up" id="impact">
+  <div class="bp-header"><span class="bp-num">09</span><h2>经济与社会效益</h2></div>
+
+  <div class="two-col stagger-children reveal">
+    <div>
+      <p class="col-label">经济效益</p>
+      <div class="stats-grid stagger-children reveal" style="padding:0;grid-template-columns:1fr 1fr;gap:30px">
+        <div class="stat-item"><span class="stat-num">1.5</span><span class="stat-unit">亿元</span><p class="stat-label">预计年营收</p></div>
+        <div class="stat-item"><span class="stat-num">3,000</span><span class="stat-unit">万元</span><p class="stat-label">年税收贡献</p></div>
+        <div class="stat-item"><span class="stat-num">300</span><span class="stat-unit">人</span><p class="stat-label">直接就业</p></div>
+        <div class="stat-item"><span class="stat-num">1,500</span><span class="stat-unit">人</span><p class="stat-label">间接就业</p></div>
+      </div>
+
+      <div class="spacer-20"></div>
+      <p class="body-text">
+        营收来源：门票销售（暂定不超过30元/人，8岁以下儿童和65岁以上老人免费）、餐饮住宿/园区产品销售、线上会员销售、IP横向合作产生的产品销售。
+      </p>
+    </div>
+    <div>
+      <p class="col-label">社会效益</p>
+      <ul class="ppt-list">
+        <li><strong>种质资源保护：</strong>建立华系黑猪基因库，引入至少20个品种种质资源，为中国地方猪品种保护作出实质贡献。</li>
+        <li><strong>粮食安全：</strong>推广本土猪品种，减少对国外种源的依赖，助力国家粮食安全战略。</li>
+        <li><strong>乡村振兴：</strong>以MOKUMOKU为参照——青山镇从贫困村逆袭为"日本最美乡村"，本项目有望带动淮南大通区实现类似转型。</li>
+        <li><strong>农户共赢：</strong>与周边100户农户共建合作代养，直接提升农民收入。</li>
+        <li><strong>生态修复：</strong>将废弃矿山改造为生态农场，实现"绿水青山就是金山银山"。</li>
+        <li><strong>科普教育：</strong>为城市家庭提供自然教育和农业科普的稀缺资源。</li>
+        <li><strong>产业联动：</strong>联合周边餐饮、住宿、交通等产业，形成"农业+旅游+康养"产业集群。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 十 · 风险分析与对策 ===== -->
+<section class="section reveal-up" id="risk">
+  <div class="bp-header"><span class="bp-num">10</span><h2>风险分析与对策</h2></div>
+
+  <table class="data-table reveal-up">
+    <tr><th>风险类别</th><th>风险描述</th><th>应对策略</th></tr>
+    <tr>
+      <td><strong>市场风险</strong></td>
+      <td>亲子旅游市场竞争加剧；消费习惯未达预期</td>
+      <td>以MOKUMOKU 40%+复游率数据为基准，通过会员体系锁定复购；差异化定位（黑猪主题）构建竞争壁垒</td>
+    </tr>
+    <tr>
+      <td><strong>养殖风险</strong></td>
+      <td>疫病风险、种源退化、养殖成本波动</td>
+      <td>建立自有基因库确保种源安全；智能化饲喂管理系统控制成本；依托自有基因库进行自主育种</td>
+    </tr>
+    <tr>
+      <td><strong>运营风险</strong></td>
+      <td>前期客流不足、淡旺季波动</td>
+      <td>多元化收入结构（门票+餐饮+住宿+产品+IP授权）；企业会议/婚礼等活动填平淡季</td>
+    </tr>
+    <tr>
+      <td><strong>政策风险</strong></td>
+      <td>土地性质审批、环保要求变化</td>
+      <td>废弃矿山生态修复契合政策方向；提前完成环评和土地合规审批</td>
+    </tr>
+    <tr>
+      <td><strong>人才风险</strong></td>
+      <td>复合型农旅人才稀缺</td>
+      <td>引进日本MOKUMOKU顾问团队；与农林院校建立合作培养机制</td>
+    </tr>
+  </table>
+</section>
+
+<!-- ===== 十一 · 对标案例：MOKUMOKU ===== -->
+<section class="section reveal-up" id="case">
+  <div class="bp-header"><span class="bp-num">11</span><h2>参考案例项目– Mokumoku农场 （日本，三重县）</h2></div>
+
+  <!-- PPT Slide 8 图片 -->
+  <div class="ppt-img-card reveal-scale" style="margin:24px 0">
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <img src="ppt_images/slide8_4.jpeg" style="flex:1;min-width:180px;max-width:33%;height:auto;object-fit:cover" alt="MOKUMOKU农场">
+      <img src="ppt_images/slide8_5.jpeg" style="flex:1;min-width:180px;max-width:33%;height:auto;object-fit:cover" alt="MOKUMOKU农场">
+      <img src="ppt_images/slide8_6.jpeg" style="flex:1;min-width:180px;max-width:33%;height:auto;object-fit:cover" alt="MOKUMOKU农场">
+    </div>
+  </div>
+
+  <!-- 农场概况 + 农场经营 (PPT Slide 8 左右布局) -->
+  <div class="two-col stagger-children reveal" style="gap:48px;margin-top:32px">
+    <div>
+      <div class="case-box" style="margin:0;padding:40px 36px">
+        <p class="case-name">农场概况</p>
+        <div class="spacer-16"></div>
+        <p class="body-text">
+          <strong>位置：</strong>日本三重县青山镇（镇上居民不到10万人，交通区位并不突出，也没有什么拿得出手的风景和名胜。距离最近的大阪和奈良也有四五十公里远）<br>
+          <strong>历史：</strong>30多年前创始人木村修以伊贺猪养殖起家，但后来发现，仅靠卖香肠难以突破地域限制。于是，他抓住日本家庭对"自然教育"的强烈需求，围绕"自然、农业、猪"三大主题，将农场定位为"亲子体验乐园"<br>
+          <strong>主题：</strong>伊贺猪（地方品种）
+        </p>
+      </div>
+    </div>
+    <div>
+      <div class="case-box" style="margin:0;padding:40px 36px">
+        <p class="case-name">农场经营</p>
+        <div class="spacer-16"></div>
+        <p class="body-text">
+          规模：占地近300亩，年收入高达70亿日元（近5亿人民币，客单价约1000元人民币）。农场每年接待50万游客，其中70%为家庭客群，平均停留时间达4-5小时。<br>
+          农场复游率超40%，会员数达5万，衍生品年销售额破亿（占总营收30%），IP授权合作品牌超50家<br>
+          营收结构：餐饮、农旅（园内消费）和农产品销售（会员网络平台）各占总收入的1/3。门票无论成人与小孩一律为500日元（折人民币约30元）
+        </p>
+        <div class="case-stats">
+          <div class="case-stat"><span class="cs-num">50万</span><p class="cs-label">年接待游客</p></div>
+          <div class="case-stat"><span class="cs-num">70亿日元</span><p class="cs-label">年收入（≈5亿RMB）</p></div>
+          <div class="case-stat"><span class="cs-num">~1,000元</span><p class="cs-label">客单价（RMB）</p></div>
+          <div class="case-stat"><span class="cs-num">40%+</span><p class="cs-label">复游率</p></div>
+          <div class="case-stat"><span class="cs-num">5万</span><p class="cs-label">会员数</p></div>
+          <div class="case-stat"><span class="cs-num">50+</span><p class="cs-label">IP授权品牌</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 社会效益 (PPT Slide 8 底部区块) -->
+  <div class="hl-box reveal-left" style="margin-top:32px">
+    <h3>社会效益</h3>
+    <p class="body-text" style="margin-top:8px">
+      带动整个青山镇成为日本最富裕的乡村之一。<br>
+      <strong>农户共赢：</strong>与周边农民合作。<br>
+      <strong>就业拉动：</strong>农场提供500多个岗位，吸引年轻人返乡，青山镇从贫困村逆袭为"日本最美乡村"。<br>
+      <strong>产业联动：</strong>联合当地啤酒工坊、温泉民宿，形成"农业+旅游+康养"综合体，年产值突破70亿日元。
+    </p>
+  </div>
+
+  <!-- 核心启示 (PPT Slide 8 结论区块) -->
+  <div class="case-box reveal-up" style="margin-top:32px">
+    <p class="case-name">核心启示</p>
+    <div class="spacer-16"></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px">
+      <div>
+        <p style="font-size:12px;letter-spacing:3px;color:var(--green);margin-bottom:6px">精准定位</p>
+        <p class="body-text">亲子教育 + 家庭客群</p>
+      </div>
+      <div>
+        <p style="font-size:12px;letter-spacing:3px;color:var(--green);margin-bottom:6px">三产融合</p>
+        <p class="body-text">一产夯实产品根基，二产加工增值，三产体验赋能，形成"生产—加工—体验—消费"闭环</p>
+      </div>
+      <div>
+        <p style="font-size:12px;letter-spacing:3px;color:var(--green);margin-bottom:6px">场景为王</p>
+        <p class="body-text">沉浸式体验+细节设计，让游客"忍不住买单"</p>
+      </div>
+      <div>
+        <p style="font-size:12px;letter-spacing:3px;color:var(--green);margin-bottom:6px">IP核心</p>
+        <p class="body-text">从"伊贺猪"到超级符号，激活品牌生命力</p>
+      </div>
+      <div>
+        <p style="font-size:12px;letter-spacing:3px;color:var(--green);margin-bottom:6px">社区共建</p>
+        <p class="body-text">从农场到特色小镇，激活乡村经济</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 结语 (PPT Slide 8 底部总结) -->
+  <div class="quote-block reveal" style="padding:20px 0 0">
+    <p>
+      农业不止于生产，体验与品牌才是增值核心；<br>
+      乡村振兴需"造血"，三产融合才能激活内生动力。
+    </p>
+  </div>
+</section>
+
+<!-- ===== 对标案例二：SAIBOKU ===== -->
+<section class="section reveal-up" id="saiboku">
+  <div class="bp-header"><span class="bp-num">12</span><h2>参考案例项目– SAIBOKU农场 （日本，埼玉县）</h2></div>
+
+  <!-- SAIBOKU 图片集 -->
+  <div class="ppt-img-card reveal-scale" style="margin:24px 0">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px" class="stagger-children reveal">
+      <img src="saiboku_images/saiboku_1.png" style="width:100%;height:140px;object-fit:cover" alt="SAIBOKU农场" loading="lazy">
+      <img src="saiboku_images/saiboku_2.png" style="width:100%;height:140px;object-fit:cover" alt="SAIBOKU农场" loading="lazy">
+      <img src="saiboku_images/saiboku_3.png" style="width:100%;height:140px;object-fit:cover" alt="SAIBOKU农场" loading="lazy">
+      <img src="saiboku_images/saiboku_4.png" style="width:100%;height:140px;object-fit:cover" alt="SAIBOKU农场" loading="lazy">
+      <img src="saiboku_images/saiboku_5.png" style="width:100%;height:140px;object-fit:cover" alt="SAIBOKU农场" loading="lazy">
+      <img src="saiboku_images/saiboku_6.png" style="width:100%;height:140px;object-fit:cover" alt="SAIBOKU农场" loading="lazy">
+      <img src="saiboku_images/saiboku_7.png" style="width:100%;height:140px;object-fit:cover" alt="SAIBOKU农场" loading="lazy">
+      <img src="saiboku_images/saiboku_8.png" style="width:100%;height:140px;object-fit:cover" alt="SAIBOKU农场" loading="lazy">
+      <img src="saiboku_images/saiboku_9.png" style="width:100%;height:140px;object-fit:cover" alt="SAIBOKU农场" loading="lazy">
+      <img src="saiboku_images/saiboku_10.png" style="width:100%;height:140px;object-fit:cover" alt="SAIBOKU农场" loading="lazy">
+      <img src="saiboku_images/saiboku_11.png" style="width:100%;height:140px;object-fit:cover" alt="SAIBOKU农场" loading="lazy">
+      <img src="saiboku_images/saiboku_12.png" style="width:100%;height:140px;object-fit:cover" alt="SAIBOKU农场" loading="lazy">
+    </div>
+  </div>
+
+  <div class="case-box reveal-up">
+    <p class="case-name">SAIBOKU（サイボク）— 日本 · 埼玉县日高市</p>
+
+    <div class="spacer-16"></div>
+    <p class="col-label">农场概况</p>
+    <p class="body-text" style="margin-top:4px">
+      <strong>位置：</strong>日本埼玉县日高市（东京都心约1小时车程，非传统观光地，以「豚のテーマパーク」闻名日本）<br>
+      <strong>历史：</strong>1946年（昭和21年），创始人笹﨑龍雄在战后粮食短缺背景下创立「埼玉種畜牧場」，以种猪育种起步。80年来，从一个小牧場发展为集养殖、加工、零售、餐饮、温泉于一体的「食与健康的理想乡」（ミートピア）。<br>
+      <strong>主题：</strong>品牌豚肉（Golden Pork / Super Golden Pork）+ 食与健康
+    </p>
+
+    <div class="spacer-16"></div>
+    <p class="col-label">农场经营</p>
+    <p class="body-text" style="margin-top:4px">
+      规模：以日高市总本部为核心，另设宫城县東北牧場（108公顷）。园内包含ミートショップ（直营肉店）、レストラン（300席）、カフェテリア、天然温泉「花鳥風月」、有機野菜直売所「楽農ひろば」、アスレチック（冒险游乐场）等复合设施。<br>
+      <strong>一貫体制：</strong>从原种豚育种→种豚培育→肉豚生产→饲料自营工厂→加工制造→直营零售→餐厅消费，全程自主管控。<br>
+      品牌成就：ハム・ソーセージ获DLG（德国农业协会）国际食品品质竞赛金赏数十次；荷兰SLAVAKTO竞赛获女王水晶杯；创始人获「渋沢栄一賞」及「日高市名誉市民」称号。<br>
+      人才培养：累计培养2300余名养猪研修生，出版《養豚大成》等24册专业著作。
+    </p>
+
+    <div class="spacer-16"></div>
+    <p class="col-label">核心启示</p>
+    <p class="body-text" style="margin-top:4px">
+      <strong>种源深耕：</strong>从原种豚育种做起，80年持续投入构建不可复制的种质资源壁垒，这是所有猪肉品牌的终极护城河。<br>
+      <strong>一貫体制的价值：</strong>从饲料到餐桌全程自控，既确保品质一致性，也最大化各环节利润留存。<br>
+      <strong>复合业态乘数效应：</strong>肉店引流→餐厅转化→温泉延长停留→直销店激发购买，一个顾客在园内完成「买+吃+玩+泡+买」的完整消费闭环。<br>
+      <strong>品牌即目的地：</strong>SAIBOKU位于非观光地，凭借品牌力让消费者专程前往——「因为SAIBOKU在那里，所以值得去」。<br>
+      <strong>时间复利：</strong>80年持续经营证明猪肉主题农场的长期生命力，不是网红项目，而是可以传承百年的事业。
+    </p>
+  </div>
+</section>
+
+<!-- ===== CLOSING ===== -->
+<section class="section reveal-up" style="text-align:center">
+  <div class="divider"></div><div class="spacer-80"></div>
+  <p style="font-family:'Noto Serif SC',serif;font-weight:400;font-size:clamp(24px,3.5vw,44px);line-height:1.6;max-width:700px;margin:0 auto">
+    产业为先，文旅驱动，<br>探索现代农业发展新模式，<br>振兴乡村。
+  </p>
+  <div class="spacer-60"></div>
+  <p class="muted" style="font-size:14px;letter-spacing:4px">牧歌观光农场（暂定名）</p>
+  <p class="muted" style="font-size:12px;margin-top:8px">安徽淮南黑猪观光农场项目 · 商业计划书 · 2026</p>
+</section>
+
+<footer class="footer">
+  <div class="footer-line"></div>
+  <p>产业为先 · 文旅驱动 · 振兴乡村</p>
+  <p class="caption" style="margin-top:40px">
+    本商业计划书仅供招商洽谈使用，所含信息为项目规划方案，最终以政府审批和实际建设为准。<br>
+    品牌名暂定，最终以注册为准。数据来源：安徽淮南黑猪观光农场项目计划书 2606。<br>
+    对标案例：MOKUMOKU农场（日本三重县） · SAIBOKU（日本埼玉）。
+  </p>
+</footer>
+
+<div class="ref-bar">
+  <span>牧歌观光农场 · 商业计划书 · 2026</span><span class="sep"></span>
+  <span>机密文件 · 仅供授权阅览</span>
+</div>
+
+<!-- ═══════════════════════════════════════
+
+<!-- ═══════════════════════════════════════
+   INTERACTIVE MAP + SCROLL ANIMATIONS
+   ═══════════════════════════════════════ -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  // ═══ 交互式地图 ═══
+  var mapEl = document.getElementById('farmMap');
+  if(mapEl){
+    var HUAI_NAN = [32.6318, 117.0533];
+    var map = L.map('farmMap', {
+      center: HUAI_NAN, zoom: 7,
+      zoomControl: true, scrollWheelZoom: true, attributionControl: false
+    });
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      maxZoom: 13, minZoom: 5
+    }).addTo(map);
+
+    var circles = [
+      {r:80000,  c:'rgba(138,166,139,0.5)', f:'rgba(138,166,139,0.12)', d:400},
+      {r:240000, c:'rgba(138,166,139,0.35)',f:'rgba(138,166,139,0.06)', d:1000},
+      {r:400000, c:'rgba(138,166,139,0.2)', f:'rgba(138,166,139,0.03)', d:1600}
+    ];
+    circles.forEach(function(c){
+      var circle = L.circle(HUAI_NAN, {
+        radius:1, color:c.c, fillColor:c.f, fillOpacity:1,
+        weight:1.5, dashArray:'6 6', interactive:false
+      }).addTo(map);
+      setTimeout(function(){
+        var start = performance.now(), dur = 2000, tr = c.r;
+        function anim(ts){
+          var p = Math.min((ts-start)/dur, 1);
+          var e = 1 - Math.pow(1-p, 3);
+          circle.setRadius(1 + (tr-1)*e);
+          if(p<1) requestAnimationFrame(anim);
+        }
+        requestAnimationFrame(anim);
+      }, c.d);
+    });
+
+    var pulseHtml = '<svg width="24" height="24" viewBox="0 0 24 24">'
+      + '<circle cx="12" cy="12" r="6" fill="#8AA68B">'
+      + '<animate attributeName="r" values="6;14;6" dur="2.5s" repeatCount="indefinite"/>'
+      + '<animate attributeName="opacity" values="0.6;0;0.6" dur="2.5s" repeatCount="indefinite"/>'
+      + '</circle>'
+      + '<circle cx="12" cy="12" r="4" fill="#8AA68B"/>'
+      + '<circle cx="12" cy="12" r="2" fill="#F9F6F0"/>'
+      + '</svg>';
+    var pulseIcon = L.divIcon({className:'', html:pulseHtml, iconSize:[24,24], iconAnchor:[12,12]});
+    L.marker(HUAI_NAN, {icon:pulseIcon, interactive:false}).addTo(map);
+
+    setTimeout(function(){
+      L.popup({closeButton:false, className:'map-popup', offset:[0,-16]})
+        .setLatLng(HUAI_NAN)
+        .setContent('<div style="text-align:center;font-family:&quot;Noto Serif SC&quot;,serif;font-size:14px;color:#3A3A3A"><strong>牧歌观光农场</strong><br><span style="font-size:11px;color:#8AA68B">淮南市 · 大通区 · 朱家大山</span></div>')
+        .openOn(map);
+    }, 2000);
+
+    var cities = [
+      {n:'合肥',a:31.8206,o:117.2272},{n:'南京',a:32.0603,o:118.7969},
+      {n:'郑州',a:34.7466,o:113.6254},{n:'武汉',a:30.5928,o:114.3055},
+      {n:'杭州',a:30.2741,o:120.1551},{n:'济南',a:36.6512,o:116.9972}
+    ];
+    cities.forEach(function(c){
+      L.circleMarker([c.a, c.o], {
+        radius:3, fillColor:'#8AA68B', color:'#F9F6F0', weight:1, fillOpacity:0.7
+      }).addTo(map).bindTooltip(c.n, {
+        permanent:true, direction:'top', className:'map-city-label', offset:[0,-6]
+      });
+    });
+  }
+
+  // ── IntersectionObserver: reveal animations ──
+  var observerOptions = {root:null, rootMargin:'0px 0px -60px 0px', threshold:0.1};
+  var revealObserver = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        entry.target.classList.add('visible');
+        if(entry.target.classList.contains('stagger-children')){
+          entry.target.classList.add('visible');
+        }
+      }
+    });
+  }, observerOptions);
+  document.querySelectorAll('.reveal,.reveal-up,.reveal-left,.reveal-right,.reveal-scale,.stagger-children').forEach(function(el){
+    revealObserver.observe(el);
+  });
+
+  // ── Nav hide/show on scroll ──
+  var lastScroll = 0;
+  var nav = document.querySelector('.nav-fixed');
+  var navTicking = false;
+  window.addEventListener('scroll', function(){
+    if(!navTicking){
+      requestAnimationFrame(function(){
+        var cs = window.pageYOffset;
+        if(cs > 200){
+          if(cs > lastScroll + 10) nav.classList.add('nav-hidden');
+          else if(cs < lastScroll - 10) nav.classList.remove('nav-hidden');
+        }
+        lastScroll = cs;
+        navTicking = false;
+      });
+      navTicking = true;
+    }
+  }, {passive:true});
+
+  // ── Parallax on image banners ──
+  var banners = document.querySelectorAll('.img-banner img');
+  var parallaxTicking = false;
+  window.addEventListener('scroll', function(){
+    if(!parallaxTicking){
+      requestAnimationFrame(function(){
+        banners.forEach(function(img){
+          var rect = img.parentElement.getBoundingClientRect();
+          if(rect.bottom > 0 && rect.top < window.innerHeight){
+            var offset = (window.innerHeight - rect.top) / (window.innerHeight + rect.height);
+            img.style.transform = 'translateY(' + (offset*40-20) + 'px)';
+          }
+        });
+        parallaxTicking = false;
+      });
+      parallaxTicking = true;
+    }
+  }, {passive:true});
+
+  // ── Smooth anchor scroll ──
+  document.querySelectorAll('a[href^="#"]').forEach(function(anchor){
+    anchor.addEventListener('click', function(e){
+      var target = document.querySelector(this.getAttribute('href'));
+      if(target){
+        e.preventDefault();
+        var navH = nav ? nav.offsetHeight : 60;
+        var top = target.getBoundingClientRect().top + window.pageYOffset - navH - 20;
+        window.scrollTo({top:top, behavior:'smooth'});
+      }
+    });
+  });
+
+})();
+</script>
+
+</body>
+</html>
